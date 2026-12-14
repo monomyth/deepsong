@@ -2,7 +2,7 @@
 
 Defend a convoy as a laser-equipped humpback whale in this real-time WebGL game. Sing to drive back swarms and break Cthulhu’s attacks.
 
-[Download the offline game](https://github.com/monomyth/deepsong/raw/refs/heads/main/index.html) · [Gameplay preview with audio](./Deepsong.mp4)
+**[Play Deepsong](https://monomyth.github.io/deepsong/)** · [Download the offline game](https://github.com/monomyth/deepsong/raw/refs/heads/main/index.html) · [Gameplay preview with audio](./Deepsong.mp4)
 
 ![Deepsong title screen with a humpback whale and a submarine above Cthulhu](./preview.png)
 
