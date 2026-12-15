@@ -107,3 +107,26 @@ test('the standalone file embeds the recording and uses no external script', () 
   assert(html.includes(readFileSync(new URL('src/humpback.mp3', import.meta.url)).toString('base64')));
   assert(!/<script[^>]+src=/i.test(html));
 });
+test('link previews have a public image and text before the embedded game assets', () => {
+  const head = source('index.html').split('<style>')[0];
+  const meta = Object.fromEntries(
+    [...head.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]+)"/g)].map(([, key, value]) => [key, value]),
+  );
+  assert.equal(meta['og:type'], 'website');
+  assert.equal(meta['og:url'], 'https://monomyth.github.io/deepsong/');
+  assert.equal(meta['twitter:card'], 'summary_large_image');
+  for (const field of ['title', 'description', 'image', 'image:alt']) {
+    assert(meta['og:' + field]);
+    assert.equal(meta['twitter:' + field], meta['og:' + field]);
+  }
+  assert.equal(meta['og:description'], meta.description);
+  assert.equal(meta['og:image'], meta['og:url'] + 'deepsong-social.jpg');
+  const jpg = readFileSync(new URL('deepsong-social.jpg', import.meta.url));
+  assert.equal(jpg.readUInt16BE(0), 0xffd8);
+  assert(jpg.length < 1_000_000);
+  assert.equal(meta['og:image:type'], 'image/jpeg');
+  const frame = jpg.indexOf(Buffer.from([0xff, 0xc0]));
+  assert(frame > 0);
+  assert.equal(jpg.readUInt16BE(frame + 5), Number(meta['og:image:height']));
+  assert.equal(jpg.readUInt16BE(frame + 7), Number(meta['og:image:width']));
+});
