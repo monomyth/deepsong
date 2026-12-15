@@ -2,6 +2,43 @@
 // in units of the shorter side, so collision circles stay round on rotation.
 const waveNames = ['First contact', 'The red tide', 'Into the trench', 'Cthulhu rises'];
 const cooldown = 10;
+// The model extends further behind its centre than in front of it.
+// Keep the head and tail in reach, including on narrow screens.
+function swimBounds(g) {
+  const unit = min(1, 1 / g.aspect);
+  return {
+    left: max(0.093, 0.215 * unit),
+    right: g.boss ? 0.69 : min(0.92, 1 - 0.18 * unit),
+    top: 0.126,
+    bottom: 0.873,
+  };
+}
+
+function steerWhale(g, input, dt) {
+  const p = g.whale;
+  const { left, right, top, bottom } = swimBounds(g);
+  if (input.destination) {
+    // Follow the grabbed point without overshooting it. Limit large jumps
+    // so a fast swipe still passes through collisions and pickups.
+    const dx = input.destination.x - p.x,
+      dy = input.destination.y - p.y;
+    const travel = hypot(dx * min(1, g.aspect), dy * min(1, 1 / g.aspect));
+    const rate = 1 / max(dt, travel, 0.0001);
+    p.vx = dx * rate;
+    p.vy = dy * rate;
+  } else {
+    const speed = 0.47 / max(1, hypot(input.x, input.y));
+    const response = 1 - Math.exp(-dt * 12);
+    p.vx = mix(p.vx, input.x * speed * min(1, 1 / g.aspect), response);
+    p.vy = mix(p.vy, input.y * speed * min(1, g.aspect), response);
+  }
+  p.x = clamp(p.x + p.vx * dt, left, right);
+  p.y = clamp(p.y + p.vy * dt, top, bottom);
+  // Don't build up momentum against a wall. The other axis stays free.
+  if ((p.x === left && p.vx < 0) || (p.x === right && p.vx > 0)) p.vx = 0;
+  if ((p.y === top && p.vy < 0) || (p.y === bottom && p.vy > 0)) p.vy = 0;
+}
+
 function expedition(seed = 131) {
   return {
     rng: random(seed),
@@ -132,12 +169,7 @@ function updateGame(g, input, dt, emit) {
     s.hit = max(0, s.hit - dt);
   }
   for (const key of ['immune', 'charge', 'fire', 'boost']) p[key] = max(0, p[key] - dt);
-  const speed = 0.47 / max(1, hypot(input.x, input.y)),
-    drag = 1 - Math.exp(-dt * 12);
-  p.vx = mix(p.vx, input.x * speed * uw, drag);
-  p.vy = mix(p.vy, input.y * speed * uh, drag);
-  p.x = clamp(p.x + p.vx * dt, 0.093, g.boss ? 0.69 : 0.92);
-  p.y = clamp(p.y + p.vy * dt, 0.126, 0.873);
+  steerWhale(g, input, dt);
 
   if (g.remaining && g.wave < 3) {
     g.spawnIn -= dt;

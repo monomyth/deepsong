@@ -14,13 +14,15 @@ Swim as a humpback and protect two boats and two submarines. Survive three waves
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
-| Swim | WASD or arrow keys | Drag on the left |
+| Swim | Drag the whale, WASD or arrow keys | Drag the whale or steer with a thumb on the left |
 | Fire laser | Aim and hold the left mouse button | Hold a target on the right, then drag to aim |
 | Auto-aim and fire | Hold Space | Hold empty water on the right |
 | Sing | E or right click | Tap Whale song |
 | Pause and resume | P or Escape | Use the pause button |
 | Sound | M | Speaker button |
 | Fullscreen | F | Fullscreen button where supported |
+
+Grab the whale anywhere, including the cannon, and drag in any direction. To fire while steering, hold Space or use a second finger. A drag that starts on the whale keeps steering even when you cross the screen.
 
 Manual aim fires faster. Shoot incoming red orbs and keep an eye on the gold marks under each vessel. Blue pearls restore one health segment, shorten the song cooldown and give three seconds of rapid fire.
 

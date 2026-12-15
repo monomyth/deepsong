@@ -63,6 +63,36 @@ for (const aspect of [16 / 9, 1, 390 / 844])
     assert.equal(g.ended, 'won');
     assert(g.score > 10000);
   });
+for (const aspect of [16 / 9, 390 / 844]) {
+  test('steer up, down and back after hitting the right edge at aspect ' + aspect.toFixed(2), () => {
+    const g = expedition();
+    g.aspect = aspect;
+    g.spawnIn = 20;
+    const whale = g.whale;
+    run(g, 3, () => ({ x: 1, y: 0 }));
+    const edge = whale.x;
+    assert(edge > 0.79 && edge < 1);
+    assert.equal(whale.vx, 0);
+    const drag = (x, y) => run(g, 0.5, () => ({ ...noInput, destination: { x, y } }));
+    drag(edge, 0.34);
+    assert.equal(whale.y, 0.34);
+    drag(edge, 0.71);
+    assert.equal(whale.y, 0.71);
+    assert.equal(whale.x, edge);
+    const events = drag(0.49, 0.53);
+    assert.equal(whale.x, 0.49);
+    assert(!events.some(({ kind }) => kind === 'laser'));
+    const firing = run(g, 0.45, () => ({
+      ...noInput,
+      destination: { x: 0.35, y: 0.41 },
+      aim: { x: 0.8, y: 0.7 },
+      fire: true,
+    }));
+    assert.equal(whale.x, 0.35);
+    assert.equal(whale.y, 0.41);
+    assert(firing.some(({ kind }) => kind === 'laser'));
+  });
+}
 test('the standalone file embeds the recording and uses no external script', () => {
   const html = source('index.html');
   assert(html.includes(readFileSync(new URL('src/humpback.mp3', import.meta.url)).toString('base64')));

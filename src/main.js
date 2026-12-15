@@ -8,13 +8,20 @@ let touchUI = matchMedia('(pointer:coarse)').matches,
   mouse = null,
   trigger = null,
   stick = null,
+  drag = null,
   singNow = false;
 let last = 0,
   finishAt = 0,
   modal = '',
   beforeHelp = '',
   seed = 0;
+function dropWhale() {
+  if (drag && game) game.whale.vx = game.whale.vy = 0;
+  drag = null;
+  screen3.style.cursor = '';
+}
 function clearInput() {
+  dropWhale();
   held.clear();
   trigger = stick = mouse = null;
   singNow = false;
@@ -26,6 +33,7 @@ function readInput() {
   return {
     x,
     y,
+    destination: drag,
     aim: mouse,
     fire: trigger !== null,
     auto: held.has('Space') || !!trigger?.assist,
@@ -34,6 +42,9 @@ function readInput() {
   };
 }
 function drawInput(k) {
+  if (drag) {
+    circle(drag.lastX, drag.lastY, 14, '#0c3d503b', '#adffff', 1.4, 0.82);
+  }
   if (stick) {
     const r = stick.r;
     circle(stick.x, stick.y, r, '#08253380', '#b9ffff77');
@@ -264,20 +275,35 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('resize', () => {
   resize();
+  clearInput();
   if (game) game.aspect = w / h;
 });
 screen3.oncontextmenu = (e) => e.preventDefault();
 function track(e) {
   if (mode !== 'play') return;
-  if (stick && e.pointerId === stick.id) {
+  if (e.pointerId === drag?.id) {
+    const bounds = swimBounds(game);
+    // Keep the grab offset. Discard excess travel beyond the edge so even
+    // a tiny movement back into the playfield immediately reverses course.
+    drag.x = clamp(drag.x + (e.clientX - drag.lastX) / w, bounds.left, bounds.right);
+    drag.y = clamp(drag.y + (e.clientY - drag.lastY) / h, bounds.top, bounds.bottom);
+    drag.lastX = e.clientX;
+    drag.lastY = e.clientY;
+  } else if (e.pointerId === stick?.id) {
     const dx = e.clientX - stick.x,
       dy = e.clientY - stick.y,
       len = max(stick.r, hypot(dx, dy));
     stick.dx = dx / len;
     stick.dy = dy / len;
-  } else if (e.pointerType !== 'touch' || e.pointerId === trigger?.id) {
-    mouse = { x: e.clientX / w, y: e.clientY / h };
+    // Let the thumbstick follow long swipes instead of pinning its centre
+    // to the original touch all the way across the display.
+    stick.x = e.clientX - stick.dx * stick.r;
+    stick.y = e.clientY - stick.dy * stick.r;
+  } else if (e.pointerId === trigger?.id || (!trigger && !drag && e.pointerType !== 'touch')) {
+    const hover = !trigger && overWhale(e.clientX, e.clientY, false);
+    mouse = hover ? null : { x: e.clientX / w, y: e.clientY / h };
     if (trigger?.assist && hypot(e.clientX - trigger.x, e.clientY - trigger.y) > 16) trigger.assist = false;
+    if (!trigger) screen3.style.cursor = hover ? 'grab' : '';
   }
 }
 screen3.onpointermove = track;
@@ -291,9 +317,16 @@ screen3.onpointerdown = (e) => {
   if (e.button !== 0) return;
   touchUI = e.pointerType === 'touch';
   screen3.setPointerCapture(e.pointerId);
-  if (touchUI && e.clientX < w * 0.39 && !stick) {
+  // Assign a pointer once, where the press started. Movement takes priority
+  // anywhere on the whale. A second pointer can still aim independently.
+  if (!drag && !stick && overWhale(e.clientX, e.clientY, touchUI)) {
+    drag = { id: e.pointerId, x: game.whale.x, y: game.whale.y, lastX: e.clientX, lastY: e.clientY };
+    if (!trigger) mouse = null;
+    screen3.style.cursor = 'grabbing';
+  } else if (touchUI && e.clientX < w * 0.39 && !stick && !drag) {
     stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, r: min(60, w * 0.12) };
-  } else {
+  } else if (!trigger) {
+    if (!drag) screen3.style.cursor = '';
     const near = game.enemies
       .concat(game.orbs)
       .some((a) => hypot(a.x * w - e.clientX, a.y * h - e.clientY) < min(w, h) * 0.114);
@@ -306,12 +339,19 @@ screen3.onpointerdown = (e) => {
   }
 };
 function release(e) {
+  if (e.pointerId === drag?.id) dropWhale();
   if (e.pointerId === stick?.id) stick = null;
-  if (e.pointerId === trigger?.id && e.button !== 2) trigger = null;
+  if (e.pointerId === trigger?.id) {
+    trigger = null;
+    if (e.pointerType === 'touch') mouse = null;
+  }
 }
 screen3.onpointerup = screen3.onpointercancel = screen3.onlostpointercapture = release;
 screen3.onpointerleave = () => {
-  if (!trigger) mouse = null;
+  if (!trigger && !drag) {
+    mouse = null;
+    screen3.style.cursor = '';
+  }
 };
 
 function frame(ms) {
@@ -346,7 +386,7 @@ function frame(ms) {
     if (mode === 'title') drawTitle();
     else {
       wrath.value = mix(wrath.value, game.wave === 3 ? 1 : game.wave * 0.16, 1 - Math.exp(-dt * 1.34));
-      drawArena(game);
+      drawArena(game, dt);
       drawOverlay(game);
       updateHUD(game);
     }

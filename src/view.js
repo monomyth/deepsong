@@ -53,8 +53,8 @@ function updateHUD(g) {
   let hint = '';
   if (g.elapsed < 9)
     hint = touchUI
-      ? 'Drag left to swim  ·  Hold right to fire'
-      : 'WASD to swim   ·   Hold click to fire   ·   E to sing';
+      ? 'Drag the whale to swim  ·  Hold on the right to fire'
+      : 'Drag the whale or use WASD   ·   Hold Space to fire   ·   E to sing';
   else if (g.waveTime < 5.5 && idx)
     hint = [
       '',
@@ -179,11 +179,32 @@ function drawTitle() {
   waveTime.value = time * 1.45;
   pain.value = 0;
 }
-function project(node) {
-  const v = node.getWorldPosition(vec()).project(camera);
+function project(node, offset = vec()) {
+  const v = node.localToWorld(offset).project(camera);
   return { x: (v.x * 0.5 + 0.5) * w, y: (0.5 - v.y * 0.5) * h };
 }
+
+// Pick the visible whale, including its fins and saddle, even while it banks.
+// The tail bends in the vertex shader, so allow extra room around the flukes.
+function overWhale(x, y, touch) {
+  const unit = whale.root.scale.x * px;
+  const padding = touch ? 14 : 5;
+  function near(a, b, radius) {
+    const dx = b.x - a.x,
+      dy = b.y - a.y;
+    const t = sat(((x - a.x) * dx + (y - a.y) * dy) / max(1, dx * dx + dy * dy));
+    return hypot(x - a.x - dx * t, y - a.y - dy * t) <= radius * unit + padding;
+  }
+  const at = (...xyz) => project(whale.root, vec(...xyz));
+  return (
+    near(at(-2, 0, 0), at(4.9, 0, 0), 1.56) ||
+    near(at(-6.8, 0, 0), at(-2, 0, 0), 1.65) ||
+    near(at(1.8, -0.4, 1), at(-1, -2.6, 3.7), 0.79) ||
+    near(project(whale.gun), project(whale.muzzle), 0.56)
+  );
+}
 const displayed = new Map();
+let swimPitch = 0;
 function resetScene() {
   for (const list of pool)
     for (const m of list) {
@@ -196,13 +217,15 @@ function resetScene() {
   banner = null;
   announcer.hidden = true;
   shake = 0;
+  swimPitch = 0;
 }
-function drawArena(g) {
+function drawArena(g, dt) {
   const u = min(W, H) / 18,
     p = g.whale;
   const intro = smooth(0, 1.3, g.elapsed);
   const yaw = mix(-2.515, -0.125 + 0.062 * cos(time), intro);
-  const pitch = mix(-0.24, -0.71 * p.vy + 0.042 * cos(time * 2), intro);
+  swimPitch = mix(swimPitch, clamp(-0.71 * p.vy, -0.36, 0.36), 1 - Math.exp(-dt * 15));
+  const pitch = mix(-0.24, swimPitch + 0.042 * cos(time * 2), intro);
   place(
     whale.root,
     mix(portrait ? 0.5 : 0.711, p.x, intro),
