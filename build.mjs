@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 const load = (file, encoding = 'utf8') => readFileSync(new URL(file, import.meta.url), encoding);
-const page = load('src/page.html');
+const page = load('src/page.html.in');
 const parts = {
   css: load('src/style.css').replace('FONTDATA', load('fonts/geist.woff2', 'base64')),
   licenses: load('vendor/three-LICENSE.txt') + '\n' + load('fonts/geist-OFL.txt'),

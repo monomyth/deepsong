@@ -93,6 +93,15 @@ for (const aspect of [16 / 9, 390 / 844]) {
     assert(firing.some(({ kind }) => kind === 'laser'));
   });
 }
+test('opening src/page.html leads to the playable game locally and on GitHub Pages', () => {
+  const launcher = source('src/page.html');
+  const redirect = launcher.match(/http-equiv="refresh" content="0; url=([^"]+)"/);
+  assert(redirect);
+  assert(launcher.includes(`href="${redirect[1]}"`));
+  for (const root of [new URL('.', import.meta.url), new URL('https://monomyth.github.io/deepsong/')]) {
+    assert.equal(new URL(redirect[1], new URL('src/page.html', root)).href, new URL('index.html', root).href);
+  }
+});
 test('the standalone file embeds the recording and uses no external script', () => {
   const html = source('index.html');
   assert(html.includes(readFileSync(new URL('src/humpback.mp3', import.meta.url)).toString('base64')));

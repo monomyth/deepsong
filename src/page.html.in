@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+    <meta name="theme-color" content="#021622" />
+    <title>Deepsong — Guardian of the Convoy</title>
+    <style>
+      {{css}}
+    </style>
+  </head>
+  <body>
+    <main id="game">
+      <canvas id="ocean" aria-hidden="true"></canvas>
+      <canvas id="fx" aria-hidden="true"></canvas>
+      <div id="shade"></div>
+      <div id="top">
+        <button id="pause" class="round" aria-label="Pause" title="Pause (P)" hidden>
+          <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3" /></svg>
+        </button>
+        <button id="sound" class="round" aria-label="Mute" title="Mute (M)">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9h4l5-4v14l-5-4H3z" />
+            <path class="on" d="M16 9q3 3 0 6m3-9q5.5 6 0 12" />
+            <path class="off" d="M16 9l6 6m0-6-6 6" />
+          </svg>
+        </button>
+        <button id="full" class="round" aria-label="Toggle fullscreen" title="Fullscreen (F)">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" /></svg>
+        </button>
+      </div>
+      <section id="menu" class="panel">
+        <div class="crest" aria-hidden="true">
+          <i></i>
+          <svg viewBox="0 0 130 64">
+            <path
+              class="tail"
+              d="M64 22C50 11 20 18 3 4c4 15 15 23 31 26 18 4 25 10 29 24l2 6 2-6c4-14 11-20 29-24 16-3 27-11 31-26-17 14-47 7-61 18l-1 6z"
+            />
+            <path
+              d="M10 12c17 14 42 6 51 26M120 12C103 26 78 18 69 38M65 2v12m-6-6h12M52 2l2 5m24-5-2 5"
+            /></svg
+          ><i></i>
+        </div>
+        <h1>DEEPSONG</h1>
+        <p id="tagline">Protect the convoy from Cthulhu’s brood.</p>
+        <div class="menuButtons">
+          <button id="play" class="mainBtn">
+            <svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z" /></svg>Begin dive
+          </button>
+          <button id="help" class="quiet">How to play</button>
+        </div>
+      </section>
+      <button id="listen" class="listen">
+        <svg viewBox="0 0 32 24"><path d="M2 10v4m5-8v12m5-15v18m5-14v10m5-13v16m5-12v8m4-6v4" /></svg
+        ><span>Listen to whale song</span>
+      </button>
+      <section id="hud" hidden>
+        <div id="fleet">
+          <div class="label">Convoy</div>
+          <div id="ships"></div>
+        </div>
+        <div id="wave">
+          <div id="phase" class="label"></div>
+          <div id="marks"></div>
+        </div>
+        <div id="bossbar" hidden>
+          <span>CTHULHU</span>
+          <div><i></i></div>
+        </div>
+        <div id="pilot">
+          <div class="label">Humpback</div>
+          <div id="health"></div>
+        </div>
+        <div id="points">
+          <div class="label">Score</div>
+          <strong>000000</strong>
+        </div>
+        <button id="sing">
+          <svg viewBox="0 0 32 24"><path d="M2 10v4m5-8v12m5-15v18m5-14v10m5-13v16m5-12v8m4-6v4" /></svg
+          ><span>Whale song</span><kbd>E</kbd><i></i>
+        </button>
+        <div id="hint"></div>
+      </section>
+      <div id="announcer" aria-live="polite" hidden><small></small><strong></strong></div>
+      <dialog id="sheet">
+        <div class="shell">
+          <span id="eyebrow" class="label"></span>
+          <h2></h2>
+          <p id="desc"></p>
+          <div id="guide" hidden>
+            <div>
+              <b>Swim</b><span class="keys">Drag the whale, use <kbd>WASD</kbd> or <kbd>← ↑ ↓ →</kbd></span
+              ><span class="touch">Drag the whale or steer on the left</span>
+            </div>
+            <div>
+              <b>Aim and fire</b><span class="keys">Hold the mouse button over a target</span
+              ><span class="touch">Hold a target with a second finger</span>
+            </div>
+            <div>
+              <b>Auto-aim and fire</b><span class="keys">Hold <kbd>Space</kbd></span
+              ><span class="touch">Hold on the right</span>
+            </div>
+            <div>
+              <b>Whale song</b><span class="keys"><kbd>E</kbd> or right click</span
+              ><span class="touch">Tap Whale song</span>
+            </div>
+            <div>
+              <b>Pause</b><span class="keys"><kbd>Esc</kbd> or <kbd>P</kbd></span
+              ><span class="touch">Tap Ⅱ</span>
+            </div>
+          </div>
+          <p id="detail"></p>
+          <button id="confirm" class="mainBtn"></button>
+          <button id="secondary" class="quiet"></button>
+          <button id="home" class="quiet" hidden>Return to title</button>
+        </div>
+      </dialog>
+      <noscript>Enable JavaScript to play Deepsong.</noscript>
+    </main>
+    <!-- Humpback song supplied by NOAA Fisheries, Northeast Passive Acoustic Branch.
+https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals
+{{licenses}} -->
+    <script>
+      {{three}}
+    </script>
+    <script>
+      'use strict';
+      const songData = '{{song}}';
+      {{js}}
+    </script>
+  </body>
+</html>
